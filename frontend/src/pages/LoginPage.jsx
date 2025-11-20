@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
 import { Link } from "react-router-dom";
+import { useAuthStore } from "../store/authUser";
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  
+  const {login} = useAuthStore()
 
   const handleLogin = (e) => {
     e.preventDefault()
-    console.log(email, password)
+    login({email, password})
   }
   
   return ( 
