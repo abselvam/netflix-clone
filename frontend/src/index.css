@@ -18,3 +18,7 @@
         background-position: 1000px 0;
     }
 }
+
+.slider {
+  scroll-behavior: smooth;
+}
