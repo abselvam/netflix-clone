@@ -7,6 +7,7 @@ import { Toaster } from "react-hot-toast"
 import { useAuthStore } from "./store/authUser"
 import { useEffect } from "react"
 import { Loader } from "lucide-react"
+import WatchPage from "./pages/WatchPage"
 
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
         <Route path="/" element={<HomePage/>}/>
         <Route path="/signup" element={!user ? <SignUpPage/> : <Navigate to={"/"}/>}/>
         <Route path="/login" element={!user ? <LoginPage/> : <Navigate to={"/"}/>}/>
+        <Route path="/watch/:id" element={user ? <WatchPage/> : <Navigate to={"/login"}/>}/>
       </Routes>
       <Footer/>
       <Toaster/>
