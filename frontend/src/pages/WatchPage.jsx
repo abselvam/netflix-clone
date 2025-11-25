@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react"
 import axios from "axios"
 import Navbar from "../components/Navbar"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import ReactPlayer from "react-player"
 import {ORIGINAL_IMG_BASE_URL, SMALL_IMG_BASE_URL} from "../utils/constants"
 import WatchPageSkeleton from "../components/skeletons/WatchPageSkeleton"
 
@@ -25,6 +24,12 @@ const WatchPage = () => {
     const [content, setContent] = useState({})
     const [similarContent, setSimilarContent] = useState([])
     const {contentType} = useContentStore()
+
+    const [videoStarted, setVideoStarted] = useState(false);
+
+    const getThumbnailUrl = (videoKey) => {
+    return `https://img.youtube.com/vi/${videoKey}/hqdefault.jpg`;
+    };
 
     const sliderRef = useRef(null)
 
@@ -178,24 +183,60 @@ const WatchPage = () => {
 
             <div className="aspect-video mb-8 p-2 sm:px-10 md:px-32">
                 {trailers.length > 0 && (
-                    <ReactPlayer 
-                    controls={true}
-                    width={'100%'}
-                    height={'70vh'}
-                    className="mx-auto overflow-hidden rounded-lg"
-                    url={`https://www.youtube.com/watch?v=${trailers[currentTrailerIdx].key}`}
-                    />
+                    <div className="w-full h-[70vh] mx-auto overflow-hidden rounded-lg bg-black relative">
+                    {!videoStarted ? (
+                        <div 
+                        className="w-full h-full cursor-pointer relative group"
+                        onClick={() => setVideoStarted(true)}
+                        >
+                        {/* YouTube Thumbnail */}
+                        <img 
+                            src={getThumbnailUrl(trailers[currentTrailerIdx].key)}
+                            alt={`${trailers[currentTrailerIdx].name} thumbnail`}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                            // If thumbnail fails, hide the image and rely on background
+                            e.target.style.display = 'none';
+                            }}
+                        />
+                        
+                        {/* Play Button */}
+                        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent via-black/20 to-black/60">
+                            <div className="text-center">
+                            <div className="w-20 h-20 bg-red-600 hover:bg-red-700 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-300 transform hover:scale-110">
+                                <svg className="w-10 h-10 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </div>
+                            <p className="text-white text-xl font-semibold mb-2">Play Trailer</p>
+                            <p className="text-white text-sm opacity-90">
+                                {trailers[currentTrailerIdx].name}
+                            </p>
+                            </div>
+                        </div>
+                        </div>
+                    ) : (
+                        <iframe
+                        src={`https://www.youtube.com/embed/${trailers[currentTrailerIdx].key}?autoplay=1&rel=0`}
+                        className="w-full h-full"
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        title={`${trailers[currentTrailerIdx].name}`}
+                        />
+                    )}
+                    </div>
                 )}
+            
 
                 {trailers?.length === 0 && (
                     <h2 className="text-xl text-center mt-5">
-                        No trailers available for {" "}
-                        <span className="font-bold text-red-600">
-                            {content?.title || content.name}
-                        </span>
+                    No trailers available for {" "}
+                    <span className="font-bold text-red-600">
+                        {content?.title || content.name}
+                    </span>
                     </h2>
                 )}
-
             </div>
 
             {/* movie details */}
@@ -231,7 +272,9 @@ const WatchPage = () => {
 
                     <div className="flex overflow-x-auto gap-4 pb-4 group
                     [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" ref={sliderRef}>
-                        {similarContent.map((content) => (
+                        {similarContent.map((content) => {
+                            if (content.poster_path === null) return null;
+                            return(
                             <Link key={content.id} to={`/watch/${content.id}`}
                             className="w-52 flex-none">
                                 <img src={SMALL_IMG_BASE_URL+content?.poster_path} alt="poster image" 
@@ -239,8 +282,8 @@ const WatchPage = () => {
                                 <h4 className="mt-2 text-lg font-semibold">
                                     {content?.title || content?.name}
                                 </h4>
-                            </Link>
-                        ))}
+                            </Link>)
+                            })}
 
                         <ChevronRight
                         className="absolute top-1/2 -translate-y-1/2 right-2 w-8 h-8
